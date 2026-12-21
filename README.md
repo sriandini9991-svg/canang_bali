@@ -87,6 +87,10 @@ test/
 
 ## Screenshot
 
-| Beranda | Pesanan | Rekomendasi Produksi | Kalender Hari Suci |
+| Beranda | Produk | Pesanan | Penjualan Harian |
 |---|---|---|---|
-| ![Beranda](screenshots/beranda.png) | ![Pesanan](screenshots/pesanan.png) | ![Rekomendasi](screenshots/rekomendasi.png) | ![Kalender](screenshots/kalender.png) |
+| <img src="screenshots/Beranda.jpeg" width="200"> | <img src="screenshots/produk.jpeg" width="200"> | <img src="screenshots/Pesanan.jpeg" width="200"> | <img src="screenshots/pejualan.jpeg" width="200"> |
+
+| Hari Suci | Rekomendasi Produksi | Rekap Pesanan | Kalender Hari Suci |
+|---|---|---|---|
+| <img src="screenshots/hari%20suci.jpeg" width="200"> | <img src="screenshots/rekomendasi.jpeg" width="200"> | <img src="screenshots/rekap.jpeg" width="200"> | <img src="screenshots/kalender.jpeg" width="200"> |
