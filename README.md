@@ -89,4 +89,4 @@ test/
 
 | Beranda | Pesanan | Rekomendasi Produksi | Kalender Hari Suci |
 |---|---|---|---|
-| ![Beranda](screenshots/beranda.jpg) | ![Pesanan](screenshots/pesanan.jpg) | ![Rekomendasi](screenshots/rekomendasi.jpg) | ![Kalender](screenshots/kalender.jpg) |
+| ![Beranda](screenshots/Beranda.jpeg) | ![Pesanan](screenshots/pesanan.jpeg) | ![Rekomendasi](screenshots/rekomendasi.jpeg) | ![Kalender](screenshots/kalender.jpeg) |
