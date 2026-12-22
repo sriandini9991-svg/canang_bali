@@ -9,7 +9,9 @@ import '../widgets/ornamen_bali.dart';
 import '../widgets/tema.dart';
 
 /// Form tambah / edit hari suci yang diisi pengguna:
-/// Purnama, Tilem, Nyepi, atau Siwaratri.
+/// Kajeng Kliwon, Purnama, Tilem, Nyepi, atau Siwaratri.
+/// Kajeng Kliwon tidak disimpan per tanggal: tanggal yang dipilih menjadi
+/// tanggal acuan, lalu Kajeng Kliwon berulang otomatis setiap 15 hari.
 class HariSuciFormScreen extends StatefulWidget {
   final HariSuci? hariSuci; // null = tambah baru
   const HariSuciFormScreen({super.key, this.hariSuci});
@@ -24,7 +26,15 @@ class _HariSuciFormScreenState extends State<HariSuciFormScreen> {
   String? _errorTanggal;
   bool _menyimpan = false;
 
+  static const _kajengKliwon = 'Kajeng Kliwon';
+
   bool get _modeEdit => widget.hariSuci != null;
+  bool get _pilihKajeng => _jenis == _kajengKliwon;
+
+  /// Pilihan jenis: saat menambah ada Kajeng Kliwon, saat mengedit tidak
+  /// (data yang diedit pasti Purnama, Tilem, Nyepi, atau Siwaratri).
+  List<String> get _pilihanJenis =>
+      _modeEdit ? JenisHariSuci.semua : [_kajengKliwon, ...JenisHariSuci.semua];
 
   @override
   void initState() {
@@ -44,8 +54,36 @@ class _HariSuciFormScreenState extends State<HariSuciFormScreen> {
     }
   }
 
+  /// Kajeng Kliwon: tanggal yang dipilih disimpan sebagai tanggal acuan.
+  Future<void> _simpanKajengKliwon(HariSuciProvider provider) async {
+    if (_tanggal == null) {
+      setState(() => _errorTanggal = 'Tanggal wajib dipilih');
+      return;
+    }
+    setState(() {
+      _errorTanggal = null;
+      _menyimpan = true;
+    });
+    final hasil = await provider.simpanAcuan(_tanggal!);
+    if (!mounted) return;
+    setState(() => _menyimpan = false);
+    if (hasil != null) {
+      tampilkanPesan(context, hasil, error: true);
+      return;
+    }
+    tampilkanPesan(
+      context,
+      'Kajeng Kliwon disimpan, berulang setiap 15 hari',
+    );
+    Navigator.pop(context);
+  }
+
   Future<void> _simpan() async {
     final provider = context.read<HariSuciProvider>();
+    if (_pilihKajeng) {
+      await _simpanKajengKliwon(provider);
+      return;
+    }
     String? error;
     if (_tanggal == null) {
       error = 'Tanggal wajib dipilih';
@@ -83,6 +121,19 @@ class _HariSuciFormScreenState extends State<HariSuciFormScreen> {
   @override
   Widget build(BuildContext context) {
     final memengaruhiFaktor = JenisHariSuci.penentuFaktor.contains(_jenis);
+    final acuanLama = context.watch<HariSuciProvider>().acuanKajengKliwon;
+    final String keterangan;
+    if (_pilihKajeng) {
+      keterangan =
+          'Tanggal ini menjadi acuan. Kajeng Kliwon berulang otomatis setiap '
+          '15 hari (faktor 2, atau 3 jika bersamaan dengan Purnama/Tilem).'
+          '${acuanLama == null ? '' : ' Menggantikan acuan sebelumnya: ${formatTanggalPanjang(acuanLama)}.'}';
+    } else if (memengaruhiFaktor) {
+      keterangan = '$_jenis memengaruhi faktor produksi canang (faktor 2).';
+    } else {
+      keterangan =
+          '$_jenis hanya ditampilkan sebagai informasi (faktor tetap 1).';
+    }
     return Scaffold(
       appBar: appBarBali(_modeEdit ? 'Edit Hari Suci' : 'Tambah Hari Suci'),
       body: ListView(
@@ -97,7 +148,7 @@ class _HariSuciFormScreenState extends State<HariSuciFormScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final j in JenisHariSuci.semua)
+              for (final j in _pilihanJenis)
                 ChoiceChip(
                   label: Text(j),
                   selected: _jenis == j,
@@ -111,12 +162,7 @@ class _HariSuciFormScreenState extends State<HariSuciFormScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            memengaruhiFaktor
-                ? '$_jenis memengaruhi faktor produksi canang (faktor 2).'
-                : '$_jenis hanya ditampilkan sebagai informasi (faktor tetap 1).',
-            style: const TextStyle(fontSize: 12),
-          ),
+          Text(keterangan, style: const TextStyle(fontSize: 12)),
           const SizedBox(height: 20),
           InkWell(
             onTap: _pilihTanggal,
